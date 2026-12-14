@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#12161f">
+<title>الطريق الأخير</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:#0d1017;color:#f2e9d8;
+    font-family:system-ui,"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif;user-select:none;touch-action:none}
+  #c{position:fixed;inset:0;width:100%;height:100%;display:block}
+  .hide{display:none!important}
+  #hud{position:fixed;inset:0;pointer-events:none}
+  #top{position:absolute;top:0;right:0;left:0;padding:8px 10px;display:flex;gap:8px;align-items:center;
+    background:linear-gradient(#000a,#0000);font-size:13px;font-weight:700}
+  .pill{background:#00000066;border:1px solid #ffffff22;border-radius:10px;padding:3px 8px;white-space:nowrap}
+  #bars{position:absolute;top:44px;right:10px;width:132px}
+  #hpbg{height:10px;background:#00000077;border:1px solid #ffffff33;border-radius:6px;overflow:hidden}
+  #hp{height:100%;width:100%;background:linear-gradient(90deg,#c0392b,#e74c3c);transition:width .12s}
+  #res{position:absolute;top:44px;left:10px;font-size:12px;display:flex;flex-direction:column;gap:3px}
+  #res span{background:#00000066;border-radius:8px;padding:2px 7px}
+  #stick{position:absolute;bottom:18px;left:16px;width:118px;height:118px;border-radius:50%;
+    background:radial-gradient(#ffffff18,#ffffff08);border:2px solid #ffffff2a;pointer-events:auto}
+  #knob{position:absolute;top:50%;left:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;
+    background:radial-gradient(#fff8,#ffffff30);border:2px solid #ffffff55;transition:transform .05s}
+  #btns{position:absolute;bottom:26px;right:14px;display:flex;flex-direction:column;gap:8px;pointer-events:auto}
+  #btns button{font:inherit;font-size:12px;font-weight:700;color:#f2e9d8;background:#00000088;
+    border:1px solid #ffffff33;border-radius:12px;padding:9px 12px}
+  #fpsbox{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font-size:11px;color:#ffffff88}
+  #toast{position:absolute;top:96px;left:50%;transform:translateX(-50%);background:#000000b0;border:1px solid #ffd07a55;
+    border-radius:12px;padding:9px 14px;font-size:13px;font-weight:700;max-width:86%;text-align:center}
+  #flash{position:fixed;inset:0;background:#ff2a2a;opacity:0;pointer-events:none;transition:opacity .18s}
+  .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:14px;padding:24px;text-align:center;background:radial-gradient(#1a2130ee,#0a0d13f7)}
+  h1{margin:0;font-size:27px;letter-spacing:.5px}
+  .sub{font-size:13.5px;line-height:1.85;color:#c9bfa8;max-width:330px}
+  .big{font:inherit;font-size:17px;font-weight:800;color:#1a1206;background:linear-gradient(#ffd07a,#e0a33c);
+    border:0;border-radius:14px;padding:13px 34px;box-shadow:0 6px 0 #8a5f16}
+  .big:active{transform:translateY(2px);box-shadow:0 4px 0 #8a5f16}
+  .tag{font-size:11px;color:#8d8574}
+  #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;
+    background:#0d1017;z-index:9}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud" class="hide">
+  <div id="top">
+    <span class="pill">اليوم <b id="day">1</b></span>
+    <span class="pill" id="phase">نهار</span>
+    <span class="pill" id="wave">الليلة 1/5</span>
+    <span class="pill">☠ <b id="kills">0</b></span>
+    <span class="pill">🔫 <b id="ammo">30</b></span>
+  </div>
+  <div id="bars"><div id="hpbg"><div id="hp"></div></div></div>
+  <div id="res">
+    <span>🪵 خشب <b id="wood">0</b></span>
+    <span>⛓ معدن <b id="metal">0</b></span>
+    <span>🥫 طعام <b id="food">0</b></span>
+  </div>
+  <div id="stick"><div id="knob"></div></div>
+  <div id="btns">
+    <button id="qbtn">جودة: عالية</button>
+    <button id="act" class="hide">ابنِ</button>
+    <button id="mute">🔊</button>
+  </div>
+  <div id="fpsbox">FPS <span id="fps">--</span></div>
+  <div id="toast" class="hide"></div>
+</div>
+<div id="flash"></div>
+<div id="menu" class="screen">
+  <h1>الطريق الأخير</h1>
+  <div class="sub">
+    معسكر صغير على طريق مهجور. اجمع الإمدادات في النهار،
+    واصمد أمام الموتى في الليل. خمس ليالٍ تفصلك عن الفجر.
+  </div>
+  <button class="big" id="play">ابدأ</button>
+  <button class="big hide" id="cont" style="background:linear-gradient(#9fd0a0,#5f9e63);box-shadow:0 6px 0 #2f5a33">متابعة</button>
+  <div class="tag">اسحب إبهامك للحركة · الإطلاق تلقائي</div>
+</div>
+<div id="over" class="screen hide">
+  <h1 id="overtitle">انتهت اللعبة</h1>
+  <div class="sub" id="overscore"></div>
+  <button class="big" id="again">من جديد</button>
+</div>
+<div id="loading">جارٍ تحميل النماذج…</div>
+<script>
+(function () {
+  var names = [], i;
+  for (i = 1; i <= 24; i++) names.push(i + '-game.js');
+  names.push('game.js');
+  Promise.all(names.map(function (n) {
+    return fetch('./' + n, { method: 'HEAD', cache: 'no-store' }).then(function (r) { return r.ok ? n : null; }).catch(function () { return null; });
+  })).then(function (res) {
+    var found = res.filter(Boolean);
+    var pick = found.length ? found[found.length - 1] : null;
+    if (!pick) { var l = document.getElementById('loading'); if (l) l.textContent = 'تعذّر تحميل اللعبة. حدّث الصفحة.'; return; }
+    var s = document.createElement('script');
+    s.src = './' + pick;
+    s.onerror = function () { var l = document.getElementById('loading'); if (l) l.textContent = 'تعذّر تشغيل اللعبة.'; };
+    document.body.appendChild(s);
+  });
+})();
+</script>
+</body>
+</html>
